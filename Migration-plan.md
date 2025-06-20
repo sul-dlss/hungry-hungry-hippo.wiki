@@ -85,7 +85,22 @@ RAILS_ENV=production bin/rake import:test_works
 
 ## Work migration
 1. Disable H2 email notifications.
-1. TODO: Redeposit every work that is (1) not in skipped collection, (2) not an ETD supplement, (3) there is not a version mismatch, and (4) is in the deposit or purl_reserved state.
+1. Redeposit every work that is (1) not in skipped collection, (2) not an ETD supplement, (3) there is not a version mismatch, and (4) is in the deposit or purl_reserved state:
+```
+NO_MIGRATE_COLLECTIONS = [...]
+ETD_SUPPLEMENTS = [...]
+client = Dor::Services::Client.configure(url: Settings.dor_services.url, token: Settings.dor_services.token)
+works = []
+Work.joins(:head, :collection).where('head.state': ['deposited', 'purl_reserved']).where.not(druid:ETD_SUPPLEMENTS).where.not('collection.druid': NO_MIGRATE_COLLECTIONS).find_each do |work|
+  version_status = client.object(work.druid).version.status
+  works << work if version_status.version.to_i == work.head.version
+end
+
+works.each do |work|
+  new_version = NewVersionService.dup(work.head, increment_version: true, save: true, version_description: 're-deposit to update cocina')
+  DepositJob.perform_later(new_version)
+end
+```
 1. Enable H2 email notifications.
 1. On H2, generate `works.json`:
 ```
@@ -97,6 +112,7 @@ Work.joins(:head, :collection).where('head.state': ['deposited', 'purl_reserved'
   version_status = client.object(work.druid).version.status
   works << work if version_status.version.to_i == work.head.version
 end
+
 works_json = works.map {|work| work.as_json(include: [:owner, :collection])}
 File.write('works.json', JSON.pretty_generate(works_json))
 ```
