@@ -91,8 +91,12 @@ RAILS_ENV=production bin/rake import:test_works
 ```
 NO_MIGRATE_COLLECTIONS = [...]
 ETD_SUPPLEMENTS = [...]
-version_mismatches = TBD
-works = Work.joins(:head, :collection).where('head.state': ['deposited', 'purl_reserved']).where.not(druid: ETD_SUPPLEMENTS + version_mismatches).where.not('collection.druid': NO_MIGRATE_COLLECTIONS)
+client = Dor::Services::Client.configure(url: Settings.dor_services.url, token: Settings.dor_services.token)
+works = []
+Work.joins(:head, :collection).where('head.state': ['deposited', 'purl_reserved']).where.not(druid:ETD_SUPPLEMENTS).where.not('collection.druid': NO_MIGRATE_COLLECTIONS).find_each do |work|
+  version_status = client.object(work.druid).version.status
+  works << work if version_status.version.to_i == work.head.version
+end
 works_json = works.map {|work| work.as_json(include: [:owner, :collection])}
 File.write('works.json', JSON.pretty_generate(works_json))
 ```
