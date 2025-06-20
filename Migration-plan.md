@@ -92,8 +92,8 @@ ETD_SUPPLEMENTS = [...]
 client = Dor::Services::Client.configure(url: Settings.dor_services.url, token: Settings.dor_services.token)
 works = []
 Work.joins(:head, :collection).where('head.state': ['deposited', 'purl_reserved']).where.not(druid:ETD_SUPPLEMENTS).where.not('collection.druid': NO_MIGRATE_COLLECTIONS).find_each do |work|
-  version_status = client.object(work.druid).version.status
-  works << work if version_status.version.to_i == work.head.version
+  version = client.object(work.druid).version.current.to_i
+  works << work if version == work.head.version
 end
 
 works.each do |work|
@@ -109,8 +109,8 @@ ETD_SUPPLEMENTS = [...]
 client = Dor::Services::Client.configure(url: Settings.dor_services.url, token: Settings.dor_services.token)
 works = []
 Work.joins(:head, :collection).where('head.state': ['deposited', 'purl_reserved']).where.not(druid:ETD_SUPPLEMENTS).where.not('collection.druid': NO_MIGRATE_COLLECTIONS).find_each do |work|
-  version_status = client.object(work.druid).version.status
-  works << work if version_status.version.to_i == work.head.version
+  version = client.object(work.druid).version.current.to_i
+  works << work if version == work.head.version
 end
 
 works_json = works.map {|work| work.as_json(include: [:owner, :collection])}
