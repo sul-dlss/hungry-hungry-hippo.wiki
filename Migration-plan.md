@@ -1,7 +1,11 @@
+# Migration plan
+
+## Preparation
 1. Enable H2 feature flags.
 1. TODO: Fix version mismatch for all that are "fixed missing mimetype", "document type", or "embargo released".
-1. Perform collection roundtripping test:
-   1. On H2, generate `collections_cocina.jsonl`:
+
+## Collection testing
+1. On H2, generate `collections_cocina.jsonl`: 
 ```
 File.open('collections_cocina.jsonl', 'w') do |f|
   Collection.joins(:head).where('head.state': ['deposited']).find_each.with_index do |coll, i|
@@ -11,14 +15,17 @@ File.open('collections_cocina.jsonl', 'w') do |f|
   end
 end
 ```
-   2. Copy `collections_cocina.jsonl` from H2 to H3.
-   3. Run test:
+1. Copy `collections_cocina.jsonl` from H2 to H3.
+1. Run test:
 ```
 RAILS_ENV=production bin/rake import:test_collections
 ```
-1. TODO: For every collection that is not a skipped collection or a skip roundtrip collection and is in deposited state, redeposit.
-1. Migration collections:
-   1. On H2, generate `collections.json`:
+
+## Collection migration
+1. Disable H2 email notifications.
+1. Redeposit every collection that is (1) not a skipped collection, (2) not a skip roundtrip collection and (3) is in deposited state.
+1. Enable H2 email notifications.
+1. On H2, generate `collections.json`:
 ```
 NO_MIGRATE_COLLECTIONS = [...]
 SKIP_ROUNDTRIP_COLLECTIONS = [...]
@@ -34,13 +41,55 @@ collections_json = collections.map do |collection|
 end
 File.write('collections.json', JSON.pretty_generate(collections_json))
 ```
-   1. Copy `collections.json` from H2 to H3.
-   1. Import collections into H3:
+1. Copy `collections.json` from H2 to H3.
+1. Disable H3 email notifications.
+1. Import collections into H3:
 ```
 RAILS_ENV=production bin/rake import:collections
 ```
-1. Generate collection.json and run import:collections task.
-1. Redeposit works in H2 that are in deposited or purl_reserved state and for which there is not a version mismatch.
+1. Enable H3 email notifications.
 
-TBD: "druid:sy932cg0335" <--- Has a changed APO
+## Work testing
+1. On H2, generate `works_cocina.jsonl`: 
+```
+File.open('works_cocina.jsonl', 'w') do |f|
+  Work.joins(:head).where('head.state': ['deposited', 'purl_reserved']).find_each.with_index do |w, i|
+    puts "#{w.druid} (#{i + 1})"
+    c = CocinaGenerator::DROGenerator.generate_model(work_version: w.head, cocina_obj: Repository.find(w.druid))
+    f.write("#{c.to_json}\n")
+  end
+end
+```
+1. Copy `works_cocina.jsonl` from H2 to H3.
+1. Run test:
+```
+RAILS_ENV=production bin/rake import:test_works
+```
 
+## Work migration
+1. Disable H2 email notifications.
+1. TODO: Redeposit every work that is (1) not in skipped collection, (2) not an ETD supplement, (3) there is not a version mismatch, and (4) is in the deposit or purl_reserved state.
+1. Enable H2 email notifications.
+1. On H2, generate `works.json`:
+```
+NO_MIGRATE_COLLECTIONS = [...]
+ETD_SUPPLEMENTS = [...]
+version_mismatches = TBD
+works = Work.joins(:head, :collection).where('head.state': ['deposited', 'purl_reserved']).where.not(druid: ETD_SUPPLEMENTS + version_mismatches).where.not('collection.druid': NO_MIGRATE_COLLECTIONS)
+works_json = works.map {|work| work.as_json(include: [:owner, :collection])}
+File.write('works.json', JSON.pretty_generate(works_json))
+```
+1. Copy `works.json` from H2 to H3.
+1. Disable H3 email notifications.
+1. Import collections into H3:
+```
+RAILS_ENV=production bin/rake import:works
+```
+1. Enable H3 email notifications
+
+## Cleanup
+1. Switch sdr.stanford.edu to H3.
+
+## TBD
+* "druid:sy932cg0335" <--- Has a changed APO
+* Whether maintenance pages should be enabled.
