@@ -2,7 +2,24 @@
 
 ## Preparation
 1. Enable H2 feature flags.
-1. TODO: Fix version mismatch for all that are "fixed missing mimetype", "document type", or "embargo released".
+1. Fix H2 version mismatches for all that are "fixed missing mimetype", "document type", or "embargo released" and only mismatched by a single version:
+```
+client = Dor::Services::Client.configure(url: Settings.dor_services.url, token: Settings.dor_services.token)
+FIXABLE_DESCRIPTIONS = ['Add missing mimetype information', 'embargo released']
+DOC_TYPE = 'https://cocina.sul.stanford.edu/models/document'
+Work.joins(:head).where('head.state': ['deposited', 'purl_reserved']).find_each do |w|
+  version_status = client.object(w.druid).version.status
+  # Do not update if mismatched by > 1 version
+  next unless version_status.version.to_i == w.head.version+1 
+
+  cocina_obj = client.object(w.druid).find_lite(structural: false, description: false)
+
+  next unless cocina_obj.type == DOC_TYPE || FIXABLE_DESCRIPTIONS.include?(version_status.version_description)
+
+  puts "#{w.druid} from #{w.head.version} to #{version_status.version.to_i}"
+  w.head_version.update!(version: version_status.version.to_i)
+end
+```
 
 ## Collection testing
 1. On H2, generate `collections_cocina.jsonl`: 
