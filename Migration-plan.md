@@ -40,7 +40,15 @@ RAILS_ENV=production bin/rake import:test_collections
 
 ## Collection migration
 1. Disable H2 email notifications.
-1. Redeposit every collection that is (1) not a skipped collection, (2) not a skip roundtrip collection and (3) is in deposited state.
+1. Redeposit every collection that is (1) not a skipped collection, (2) not a skip roundtrip collection and (3) is in deposited state:
+```
+collections = Collection.joins(:head).where('head.state': 'deposited').where.not(druid: NO_MIGRATE_COLLECTIONS + SKIP_ROUNDTRIP_COLLECTIONS)
+collections.find_each do |collection|
+  new_version = NewCollectionVersionService.dup(collection.head, increment_version: true, save: true, version_description: 're-deposit to update cocina')
+  DepositCollectionJob.perform_later(new_version)
+end
+```
+1. Wait until deposit is complete: `collections.all? {|collection| collection.reload.head.deposited?}`
 1. Enable H2 email notifications.
 1. On H2, generate `collections.json`:
 ```
@@ -101,6 +109,7 @@ works.each do |work|
   DepositJob.perform_later(new_version)
 end
 ```
+1. Wait until works are deposited: `works.all? {|work| work.reload.head.deposited?}`
 1. Enable H2 email notifications.
 1. On H2, generate `works.json`:
 ```
