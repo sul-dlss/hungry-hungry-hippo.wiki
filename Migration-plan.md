@@ -2,6 +2,11 @@
 
 Lists of ETD supplements, collections not to be migrated, and collections that don't need to roundtrip can be found in [import.rake](https://github.com/sul-dlss/hungry-hungry-hippo/blob/main/lib/tasks/import.rake).
 
+## Requirements to begin migration steps outlined below
+1. Amy has indicated that the required development work has been completed and is in production.
+1. Amy has indicated that all draft objects have been accounted for (discarded, deposited, or added to the list above so they aren't migrated during the main migration).
+1. Communication has been sent to users regarding the migration and expected downtime. 
+
 ## Preparation
 1. Enable H2 feature flags (merge_stanford_and_organization, document_type, and no_citation_status_note) and deploy.
 1. Fix H2 version mismatches for all that are "fixed missing mimetype", "document type", or "embargo released" and only mismatched by a single version:
