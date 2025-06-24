@@ -1,7 +1,9 @@
 # Migration plan
 
+Lists of ETD supplements, collections not to be migrated, and collections that don't need to roundtrip can be found in [import.rake](https://github.com/sul-dlss/hungry-hungry-hippo/blob/main/lib/tasks/import.rake).
+
 ## Preparation
-1. Enable H2 feature flags.
+1. Enable H2 feature flags (merge_stanford_and_organization, document_type, and no_citation_status_note) and deploy.
 1. Fix H2 version mismatches for all that are "fixed missing mimetype", "document type", or "embargo released" and only mismatched by a single version:
 ```
 client = Dor::Services::Client.configure(url: Settings.dor_services.url, token: Settings.dor_services.token)
@@ -40,6 +42,7 @@ RAILS_ENV=production bin/rake import:test_collections
 
 ## Collection migration
 1. Disable H2 email notifications.
+1. Enable H2 maintenance page.
 1. Redeposit every collection that is (1) not a skipped collection, (2) not a skip roundtrip collection and (3) is in deposited state:
 ```
 collections = Collection.joins(:head).where('head.state': 'deposited').where.not(druid: NO_MIGRATE_COLLECTIONS + SKIP_ROUNDTRIP_COLLECTIONS)
@@ -49,7 +52,6 @@ collections.find_each do |collection|
 end
 ```
 1. Wait until deposit is complete: `collections.all? {|collection| collection.reload.head.deposited?}`
-1. Enable H2 email notifications.
 1. On H2, generate `collections.json`:
 ```
 NO_MIGRATE_COLLECTIONS = [...]
@@ -92,7 +94,6 @@ RAILS_ENV=production bin/rake import:test_works
 ```
 
 ## Work migration
-1. Disable H2 email notifications.
 1. Redeposit every work that is (1) not in skipped collection, (2) not an ETD supplement, (3) there is not a version mismatch, and (4) is in the deposit or purl_reserved state:
 ```
 NO_MIGRATE_COLLECTIONS = [...]
@@ -111,6 +112,7 @@ end
 ```
 1. Wait until works are deposited: `works.all? {|work| work.reload.head.deposited?}`
 1. Enable H2 email notifications.
+1. Remove H2 maintenance page.
 1. On H2, generate `works.json`:
 ```
 NO_MIGRATE_COLLECTIONS = [...]
@@ -137,5 +139,4 @@ RAILS_ENV=production bin/rake import:works
 1. Switch sdr.stanford.edu to H3.
 
 ## TBD
-* "druid:sy932cg0335" <--- Has a changed APO
-* Whether maintenance pages should be enabled.
+* Verify that "fixed missing mimetypes" will have correct mimetypes when re-deposited.
