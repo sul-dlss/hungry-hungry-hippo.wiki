@@ -14,14 +14,32 @@ Lists of ETD supplements, collections not to be migrated, and collections that d
 client = Dor::Services::Client.configure(url: Settings.dor_services.url, token: Settings.dor_services.token)
 FIXABLE_DESCRIPTIONS = ['Add missing mimetype information', 'embargo released']
 DOC_TYPE = 'https://cocina.sul.stanford.edu/models/document'
+ALLOWED_MISMATCHES = [
+'druid:zf117dn1545',
+'druid:hr045dx8661',
+'druid:cv716pj4036',
+'druid:qf607jx7303',
+'druid:xp266bh6905',
+'druid:ds802wk2338',
+'druid:gn763fy5865',
+'druid:yj017kq3463',
+'druid:cf476zq2912',
+'druid:nj914nx9540',
+'druid:cg185zq8485',
+'druid:yr775yn6440',
+'druid:ng474qg6723',
+'druid:qr750jf7582',
+'druid:bv073wy1736',
+'druid:jn007rf5107'
+]
 Work.joins(:head).where('head.state': ['deposited', 'purl_reserved']).find_each do |w|
   version_status = client.object(w.druid).version.status
-  # Do not update if mismatched by > 1 version
-  next unless version_status.version.to_i == w.head.version+1 
+  # Do not update if mismatched by > 1 version unless allowed
+  next unless version_status.version.to_i == w.head.version+1 || ALLOWED_MISMATCHES.include?(w.druid)
 
   cocina_obj = client.object(w.druid).find_lite(structural: false, description: false)
 
-  next unless cocina_obj.type == DOC_TYPE || FIXABLE_DESCRIPTIONS.include?(version_status.version_description)
+  next unless cocina_obj.type == DOC_TYPE || FIXABLE_DESCRIPTIONS.include?(version_status.version_description) || ALLOWED_MISMATCHES.include?(w.druid)
 
   puts "#{w.druid} from #{w.head.version} to #{version_status.version.to_i}"
   w.head_version.update!(version: version_status.version.to_i)
@@ -142,6 +160,3 @@ RAILS_ENV=production bin/rake import:works
 
 ## Cleanup
 1. Switch sdr.stanford.edu to H3.
-
-## TBD
-* Verify that "fixed missing mimetypes" will have correct mimetypes when re-deposited.
