@@ -147,7 +147,7 @@ Work.joins(:head, :collection).where('head.state': ['deposited', 'purl_reserved'
   works << work if version == work.head.version
 end
 
-works_json = works.map {|work| work.as_json(include: [:owner, :collection])}
+works_json = works.map {|work| work.as_json(include: [:owner, :collection, :head])}
 File.write('works.json', JSON.pretty_generate(works_json))
 ```
 1. Copy `works.json` from H2 to H3.
