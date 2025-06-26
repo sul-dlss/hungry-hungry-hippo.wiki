@@ -160,3 +160,4 @@ RAILS_ENV=production bin/rake import:works
 
 ## Cleanup
 1. Switch sdr.stanford.edu to H3.
+1. Redirect sdr20.stanford.edu to sdr.stanford.edu.
