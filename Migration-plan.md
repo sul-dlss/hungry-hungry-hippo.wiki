@@ -8,7 +8,7 @@ Lists of ETD supplements, collections not to be migrated, and collections that d
 1. Communication has been sent to users regarding the migration and expected downtime. 
 
 ## Preparation
-1. Enable H2 feature flags (merge_stanford_and_organization, document_type, and no_citation_status_note) and deploy.
+1. Enable H2 feature flags (merge_stanford_and_organization, document_type, no_citation_status_note, map_related_links_to_resources) and deploy.
 1. Fix H2 version mismatches for all that are "fixed missing mimetype", "document type", or "embargo released" and only mismatched by a single version:
 ```
 client = Dor::Services::Client.configure(url: Settings.dor_services.url, token: Settings.dor_services.token)
