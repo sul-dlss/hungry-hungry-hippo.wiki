@@ -64,7 +64,7 @@ RAILS_ENV=production bin/rake import:test_collections
 ```
 
 ## Collection migration
-1. Disable H2 email notifications.
+1. Disable H2 email notifications by setting `perform_deliveries: false` and re-deploying.
 1. Enable H2 maintenance page.
 1. Redeposit every collection that is (1) not a skipped collection, (2) not a skip roundtrip collection and (3) is in deposited state:
 ```
@@ -134,7 +134,7 @@ works.each do |work|
 end
 ```
 1. Wait until works are deposited: `works.all? {|work| work.reload.head.deposited?}`
-1. Enable H2 email notifications.
+1. Enable H2 email notifications by setting `perform_deliveries: true` and re-deploying.
 1. Remove H2 maintenance page.
 1. On H2, generate `works.json`:
 ```
