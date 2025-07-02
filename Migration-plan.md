@@ -1,6 +1,6 @@
 # Migration plan
 
-Lists of ETD supplements, collections not to be migrated, and collections that don't need to roundtrip can be found in [import.rake](https://github.com/sul-dlss/hungry-hungry-hippo/blob/main/lib/tasks/import.rake).
+Lists of works not to be migrated, collections not to be migrated, and collections that don't need to roundtrip can be found in [import.rake](https://github.com/sul-dlss/hungry-hungry-hippo/blob/main/lib/tasks/import.rake).
 
 ## Requirements to begin migration steps outlined below
 1. Amy has indicated that the required development work has been completed and is in production.
@@ -124,13 +124,13 @@ RAILS_ENV=production bin/rake import:test_works
 ```
 
 ## Work migration
-1. Redeposit every work that is (1) not in skipped collection, (2) not an ETD supplement, (3) there is not a version mismatch, and (4) is in the deposit or purl_reserved state:
+1. Redeposit every work that is (1) not in skipped collection, (2) not a skipped work, (3) there is not a version mismatch, and (4) is in the deposit or purl_reserved state:
 ```
 NO_MIGRATE_COLLECTIONS = [...]
-ETD_SUPPLEMENTS = [...]
+NO_MIGRATE_WORKS = [...]
 client = Dor::Services::Client.configure(url: Settings.dor_services.url, token: Settings.dor_services.token)
 works = []
-Work.joins(:head, :collection).where('head.state': ['deposited', 'purl_reserved']).where.not(druid:ETD_SUPPLEMENTS).where.not('collection.druid': NO_MIGRATE_COLLECTIONS).find_each do |work|
+Work.joins(:head, :collection).where('head.state': ['deposited', 'purl_reserved']).where.not(druid: NO_MIGRATE_WORKS).where.not('collection.druid': NO_MIGRATE_COLLECTIONS).find_each do |work|
   version = client.object(work.druid).version.current.to_i
   works << work if version == work.head.version
 end
@@ -146,10 +146,10 @@ end
 1. On H2, generate `works.json`:
 ```
 NO_MIGRATE_COLLECTIONS = [...]
-ETD_SUPPLEMENTS = [...]
+NO_MIGRATE_WORKS = [...]
 client = Dor::Services::Client.configure(url: Settings.dor_services.url, token: Settings.dor_services.token)
 works = []
-Work.joins(:head, :collection).where('head.state': ['deposited', 'purl_reserved']).where.not(druid:ETD_SUPPLEMENTS).where.not('collection.druid': NO_MIGRATE_COLLECTIONS).find_each do |work|
+Work.joins(:head, :collection).where('head.state': ['deposited', 'purl_reserved']).where.not(druid: NO_MIGRATE_WORKS).where.not('collection.druid': NO_MIGRATE_COLLECTIONS).find_each do |work|
   version = client.object(work.druid).version.current.to_i
   works << work if version == work.head.version
 end
