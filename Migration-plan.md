@@ -42,7 +42,7 @@ Work.joins(:head).where('head.state': ['deposited', 'purl_reserved']).find_each 
   next unless cocina_obj.type == DOC_TYPE || FIXABLE_DESCRIPTIONS.include?(version_status.version_description) || ALLOWED_MISMATCHES.include?(w.druid)
 
   puts "#{w.druid} from #{w.head.version} to #{version_status.version.to_i}"
-  w.head_version.update!(version: version_status.version.to_i)
+  w.head.update!(version: version_status.version.to_i)
 end
 ```
 
