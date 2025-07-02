@@ -49,14 +49,16 @@ end
 ## Collection testing
 1. On H2, generate `collections_cocina.jsonl`: 
 ```
-collections = Collection.joins(:head).where('head.state': ['deposited'])
-cocina_jsons = Parallel.map_with_index(works) do |coll, i|
-  puts "#{coll.druid} (#{i + 1})"
-  c = CocinaGenerator::CollectionGenerator.generate_model(collection_version: coll.head)
-  c.to_json
-end
+druids = Collection.joins(:head).where('head.state': ['deposited']).pluck(:druid)
 File.open('collections_cocina.jsonl', 'w') do |f|
-  cocina_jsons.each {|cocina_json| f.write("#{cocina_json}\n") }
+  Parallel.each_with_index(druids, in_processes: 4, finish: -> (item, i, result) { f.write("#{result}\n") }) do |druid, i|
+    puts "#{druid} (#{i + 1} in worker #{Parallel.worker_number})"
+    coll = Collection.find_by(druid:)
+    c = CocinaGenerator::CollectionGenerator.generate_model(collection_version: coll.head)
+    c.to_json
+  rescue StandardError => e
+    Honeybadger.notify(e)
+  end
 end
 ```
 1. Copy `collections_cocina.jsonl` from H2 to H3.
@@ -107,14 +109,16 @@ RAILS_ENV=production bin/rake import:collections
 ## Work testing
 1. On H2, generate `works_cocina.jsonl`: 
 ```
-works = Work.joins(:head).where('head.state': ['deposited', 'purl_reserved'])
-cocina_jsons = Parallel.map_with_index(works) do |w, i|
-  puts "#{w.druid} (#{i + 1})"
-  c = CocinaGenerator::DROGenerator.generate_model(work_version: w.head, cocina_obj: Repository.find(w.druid))
-  c.to_json
-end
+druids = Work.joins(:head).where('head.state': ['deposited', 'purl_reserved']).pluck(:druid)
 File.open('works_cocina.jsonl', 'w') do |f|
-  cocina_jsons.each {|cocina_json| f.write("#{cocina_json}\n") }
+  Parallel.each_with_index(druids, in_processes: 4, finish: -> (item, i, result) { f.write("#{result}\n") }) do |druid, i|
+    puts "#{druid} (#{i + 1} in worker #{Parallel.worker_number})"
+    w = Work.find_by(druid:)
+    c = CocinaGenerator::DROGenerator.generate_model(work_version: w.head, cocina_obj: Repository.find(w.druid))
+    c.to_json
+  rescue StandardError => e
+    Honeybadger.notify(e)
+  end
 end
 ```
 1. Copy `works_cocina.jsonl` from H2 to H3.
