@@ -49,12 +49,14 @@ end
 ## Collection testing
 1. On H2, generate `collections_cocina.jsonl`: 
 ```
+collections = Collection.joins(:head).where('head.state': ['deposited'])
+cocina_jsons = Parallel.map_with_index(works) do |coll, i|
+  puts "#{coll.druid} (#{i + 1})"
+  c = CocinaGenerator::CollectionGenerator.generate_model(collection_version: coll.head)
+  c.to_json
+end
 File.open('collections_cocina.jsonl', 'w') do |f|
-  Collection.joins(:head).where('head.state': ['deposited']).find_each.with_index do |coll, i|
-    puts "#{coll.druid} (#{i + 1})"
-    c = CocinaGenerator::CollectionGenerator.generate_model(collection_version: coll.head)
-    f.write("#{c.to_json}\n")
-  end
+  cocina_jsons.each {|cocina_json| f.write("#{cocina_json}\n") }
 end
 ```
 1. Copy `collections_cocina.jsonl` from H2 to H3.
@@ -105,12 +107,14 @@ RAILS_ENV=production bin/rake import:collections
 ## Work testing
 1. On H2, generate `works_cocina.jsonl`: 
 ```
+works = Work.joins(:head).where('head.state': ['deposited', 'purl_reserved'])
+cocina_jsons = Parallel.map_with_index(works) do |w, i|
+  puts "#{w.druid} (#{i + 1})"
+  c = CocinaGenerator::DROGenerator.generate_model(work_version: w.head, cocina_obj: Repository.find(w.druid))
+  c.to_json
+end
 File.open('works_cocina.jsonl', 'w') do |f|
-  Work.joins(:head).where('head.state': ['deposited', 'purl_reserved']).find_each.with_index do |w, i|
-    puts "#{w.druid} (#{i + 1})"
-    c = CocinaGenerator::DROGenerator.generate_model(work_version: w.head, cocina_obj: Repository.find(w.druid))
-    f.write("#{c.to_json}\n")
-  end
+  cocina_jsons.each {|cocina_json| f.write("#{cocina_json}\n") }
 end
 ```
 1. Copy `works_cocina.jsonl` from H2 to H3.
