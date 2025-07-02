@@ -92,7 +92,11 @@ end
 File.write('collections.json', JSON.pretty_generate(collections_json))
 ```
 1. Copy `collections.json` from H2 to H3.
-1. Disable H3 email notifications.
+1. Disable H3 email notifications by setting and redeploying:
+```
+notifications:
+  enabled: false
+```
 1. Import collections into H3:
 ```
 RAILS_ENV=production bin/rake import:collections
