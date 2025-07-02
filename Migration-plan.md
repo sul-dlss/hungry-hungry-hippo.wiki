@@ -101,7 +101,6 @@ notifications:
 ```
 RAILS_ENV=production bin/rake import:collections
 ```
-1. Enable H3 email notifications.
 
 ## Work testing
 1. On H2, generate `works_cocina.jsonl`: 
@@ -155,7 +154,6 @@ works_json = works.map {|work| work.as_json(include: [:owner, :collection, :head
 File.write('works.json', JSON.pretty_generate(works_json))
 ```
 1. Copy `works.json` from H2 to H3.
-1. Disable H3 email notifications.
 1. Import collections into H3:
 ```
 RAILS_ENV=production bin/rake import:works
