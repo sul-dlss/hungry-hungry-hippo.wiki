@@ -8,7 +8,14 @@ Lists of works not to be migrated, collections not to be migrated, and collectio
 1. Communication has been sent to users regarding the migration and expected downtime. 
 
 ## Preparation
-1. Enable H2 feature flags (merge_stanford_and_organization, document_type, no_citation_status_note, map_related_links_to_resources) and deploy.
+1. Enable H2 feature flags and deploy:
+```
+# feature flag
+merge_stanford_and_organization: true
+document_type: true
+no_citation_status_note: true
+map_related_links_to_resources: true
+```
 1. Fix H2 version mismatches for all that are "fixed missing mimetype", "document type", or "embargo released" and only mismatched by a single version:
 ```
 client = Dor::Services::Client.configure(url: Settings.dor_services.url, token: Settings.dor_services.token)
