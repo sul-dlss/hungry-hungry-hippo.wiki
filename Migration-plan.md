@@ -139,14 +139,31 @@ RAILS_ENV=production bin/rake import:test_works
 NO_MIGRATE_COLLECTIONS = [...]
 NO_MIGRATE_WORKS = [...]
 client = Dor::Services::Client.configure(url: Settings.dor_services.url, token: Settings.dor_services.token)
-works = []
+druids = []
 Work.joins(:head, :collection).where('head.state': ['deposited', 'purl_reserved']).where.not(druid: NO_MIGRATE_WORKS).where.not('collection.druid': NO_MIGRATE_COLLECTIONS).find_each do |work|
   version = client.object(work.druid).version.current.to_i
-  works << work if version == work.head.version
+  druids << work.druid if version == work.head.version
 end
 
-works.each do |work|
-  new_version = NewVersionService.dup(work.head, increment_version: true, save: true, version_description: 're-deposit to update cocina')
+druids.each do |druid|
+  puts druid
+  work = Work.find_by(druid:)
+  head = work.head
+  if ['Software/Code', 'Video', 'Sound'].any? {|subtype| work.head.subtype.include?(subtype)}
+    if (index = head.subtype.index('Software/Code'))
+      head.subtype[index] = 'Software'
+    end
+    if (index = head.subtype.index('Video'))
+      head.subtype[index] = 'Video recording'
+    end
+    if (index = head.subtype.index('Sound'))
+      head.subtype[index] = 'Sound recording' if head.work_type != 'music'
+    end
+    head.subtype = head.subtype.uniq
+    head.save!
+  end
+
+  new_version = NewVersionService.dup(head, increment_version: true, save: true, version_description: 're-deposit to update cocina')
   DepositJob.perform_later(new_version)
 end
 ```
