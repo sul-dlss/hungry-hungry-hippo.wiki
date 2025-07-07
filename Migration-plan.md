@@ -89,8 +89,7 @@ end
 1. On H2, generate `collections.json`:
 ```
 NO_MIGRATE_COLLECTIONS = [...]
-SKIP_ROUNDTRIP_COLLECTIONS = [...]
-collections = Collection.joins(:head).where('head.state': 'deposited').where.not(druid: NO_MIGRATE_COLLECTIONS + SKIP_ROUNDTRIP_COLLECTIONS)
+collections = Collection.joins(:head).where('head.state': 'deposited').where.not(druid: NO_MIGRATE_COLLECTIONS)
 collections_json = collections.map do |collection|
   collection.as_json(include: [:creator, :depositors, :reviewed_by, :managed_by]).tap do |collection_hash|
     # Map H2 license ids to URIs
