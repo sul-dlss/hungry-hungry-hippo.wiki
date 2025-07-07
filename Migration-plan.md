@@ -149,7 +149,7 @@ druids.each do |druid|
   puts druid
   work = Work.find_by(druid:)
   head = work.head
-  if ['Software/Code', 'Video', 'Sound'].any? {|subtype| work.head.subtype.include?(subtype)}
+  if ['Software/Code', 'Video', 'Sound'].any? {|subtype| work.head.subtype&.include?(subtype)}
     if (index = head.subtype.index('Software/Code'))
       head.subtype[index] = 'Software'
     end
