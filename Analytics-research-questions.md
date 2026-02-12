@@ -131,3 +131,31 @@ The `$click` event is recorded when a help link is clicked. Links to be recorded
  "https://sdr.library.stanford.edu/documentation/purls-dois-and-orcid-ids"=>2,
  "https://sdr.library.stanford.edu/news/spring-pilot-new-self-deposit-application"=>1}
 ```
+
+## Shares
+
+### Research question
+Are shares being used? Which types? By who?
+
+### Querying
+
+```
+> Share.count
+ => 42
+
+> Share.group(:permission).count
+ => {"view" => 5, "edit" => 1, "deposit" => 36}
+
+> Share.joins(work: [:collection]).joins(:user).pluck('work.title', 'collection.title', :email_address, :permission)
+ =>
+[["Testing file replacement and title", "Amy's Test Collection", "estanfor@stanford.edu", "view"],
+ ["Making Sense of a Nonsensical World",
+  "Stanford University, Department of Art & Art History",
+  "kingl@stanford.edu",
+  "deposit"],
+ ["This is a test object for the demo video at the end of work cycle 3.",
+  "Amy's Test Collection",
+  "hfrost@stanford.edu",
+  "deposit"],
+  ...
+```
