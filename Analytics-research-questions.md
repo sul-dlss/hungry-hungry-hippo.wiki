@@ -53,7 +53,7 @@ end.sort_by {|k,v| -v}
 ### Research question
 How many forms for a new work are abandoned after a user has uploaded a file or interacted with the form?
 
-### Events
+### Events (Regular Deposit)
 * The `work form started` event is recorded when a new work form is displayed for the user.
 * The `work form completed` event is recorded when the user has submitted a valid form for saving or depositing.
 * The `form changed` event is recorded when the user makes a change to the form.
@@ -61,7 +61,7 @@ How many forms for a new work are abandoned after a user has uploaded a file or 
 
 Recording `form changed` and `files uploaded` is enabled by the `ahoy.form_changes` setting.
 
-### Querying
+#### Querying
 
 ```
 > started_forms = Ahoy::Event.where_event('work form started').map {|event| event.properties['form_id']}
@@ -84,6 +84,23 @@ Recording `form changed` and `files uploaded` is enabled by the `ahoy.form_chang
 > abandoned_forms = (started_forms.to_set & (changed_forms + forms_with_uploads).to_set) - completed_forms
 > abandoned_forms.count
 => 2
+```
+
+### Events (Article/Easy Deposit)
+* The `article form started` event is recorded when a new article form is displayed for the user.
+* The `article form completed` event is recorded when the user has submitted a valid article form for saving or depositing.
+
+
+#### Querying
+
+```
+> started_forms = Ahoy::Event.where_event('article form started').map {|event| event.properties['form_id']}
+> started_forms.count
+=> 5
+
+> completed_forms = Ahoy::Event.where_event('article form completed').map {|event| event.properties['form_id']}
+> completed_forms.count
+=> 1
 ```
 
 ## Time to complete work form
