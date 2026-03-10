@@ -190,6 +190,22 @@ Creating a full CSV report is available as a rake task:
 bundle exec rake reports:globus
 ```
 
+#### Report output:
+
+```
+druid,version,sunetid,deposit_started,deposit_completed,size,file_count
+druid:fp872dt2114,1,mjgiarlo,2026-02-09 23:50:28 UTC,2026-02-09 23:54:09 UTC,9071,1
+druid:yj266dg8563,1,mjgiarlo,2026-02-10 00:56:22 UTC,2026-02-10 00:59:51 UTC,9071,1
+druid:yd923xb0225,1,amcollie,2026-02-24 21:35:17 UTC 
+druid:xs263tf2860,1,petucket,2026-03-03 17:40:18 UTC,2026-03-03 17:42:01 UTC,9071,1
+druid:hk657bn9293,1,mjgiarlo,2026-03-04 18:51:06 UTC
+druid:rx402yb3951,1,mjgiarlo,2026-03-04 19:15:29 UTC,2026-03-04 19:19:01 UTC,9071,1
+druid:wk036ty9779,1,mjgiarlo,2026-03-04 19:45:56 UTC,2026-03-04 19:49:22 UTC,9071,1
+druid:dn141fp9240,1,suntzu,2026-03-10 07:41:44 UTC,2026-03-10 07:45:35 UTC,9071,1
+druid:vf289xz0528,1,suntzu,2026-03-10 08:27:23 UTC,2026-03-10 08:30:51 UTC,9071,1
+druid:fy714zm2100,1,amcollie,2026-03-10 17:08:25 UTC,2026-03-10 17:12:03 UTC,9071,1
+```
+
 ### Querying
 
 #### Use Globus to transfer files - clicked
