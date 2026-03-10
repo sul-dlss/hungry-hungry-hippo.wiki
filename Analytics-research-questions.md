@@ -176,3 +176,52 @@ Are shares being used? Which types? By who?
   "deposit"],
   ...
 ```
+
+## Globus deposits
+
+### Research question
+How is the globus service besing used?
+
+### Reporting
+
+Creating a full CSV report is available as a rake task:
+
+```
+bundle exec rake reports:globus
+```
+
+### Querying
+
+#### Use Globus to transfer files - clicked
+
+```
+Ahoy::Event.where_event('globus created')
+```
+
+Returns basic event data like:
+```
+ <Ahoy::Event:0x00007f344d60d5c8
+  id: 52588,
+  visit_id: 56243,
+  user_id: nil,
+  name: "globus created",
+  properties: {"druid" => "druid:pn205cj4887", "sunetid" => "awan005", "version" => 2, "work_id" => 7487},
+  time: "2026-02-24 03:00:19.642584000 +0000">
+```
+
+#### Globus transfer completed - clicked
+
+```
+Ahoy::Event.where_event('globus staged')
+```
+
+Returns basic event data like:
+```
+  <Ahoy::Event:0x00007f344d60d5c8
+  id: 52588,
+  visit_id: 56243,
+  user_id: nil,
+  name: "globus created",
+  properties: {"druid" => "druid:pn205cj4887", "sunetid" => "awan005", "version" => 2, "work_id" => 7487, "file_count" => 8, "total_size" => 15616450580},
+  time: "2026-02-24 03:00:19.642584000 +0000">
+```
